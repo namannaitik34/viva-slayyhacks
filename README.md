@@ -77,6 +77,12 @@ uvicorn app.main:app --reload
 
 With a key, `python scripts/record_demo.py retrieval-practice` regenerates the demo script from real model runs.
 
+**Deploy on Render (free):**
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/namannaitik34/viva-slayyhacks)
+
+`render.yaml` defines a free Docker web service. Render asks for `VIVA_API_KEY` and `VIVA_MODEL` during setup and stores them as secrets. Without them the app runs in demo mode.
+
 **Docker:**
 ```bash
 docker build -t viva .

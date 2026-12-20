@@ -1,0 +1,19 @@
+# Render Blueprint: New > Blueprint > pick this repo.
+# Render asks for the two secret values (sync: false) during setup.
+services:
+  - type: web
+    name: viva-slayyhacks
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: VIVA_API_KEY
+        sync: false
+      - key: VIVA_MODEL
+        sync: false
+      - key: VIVA_DEMO
+        value: "0"
+      - key: VIVA_RATE_LIMIT_PER_HOUR
+        value: "60"
