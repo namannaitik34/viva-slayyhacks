@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Viva</title>
+  <meta name="description" content="Viva checks every citation in a student essay against scholarly indexes, then runs a short oral defence of the student's own argument. Evidence of understanding instead of an AI-detector score.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a href="/" class="mark" aria-label="Viva home">Viva<span>.</span></a>
+      <ol class="steps" id="stepper" aria-label="Progress">
+        <li data-step="submit">Submit</li>
+        <li data-step="audit">Sources</li>
+        <li data-step="viva">Oral defence</li>
+        <li data-step="report">Report</li>
+      </ol>
+    </div>
+  </header>
+
+  {% if demo %}
+  <div class="demo-line">
+    <div class="wrap"><span class="dot"></span><span><b>Demo mode.</b> No API key is set on this server, so the AI steps replay scripted output for the sample essay. Citation lookups are live.</span></div>
+  </div>
+  {% endif %}
+
+  <main id="app">
+    <!-- SUBMIT -->
+    <section id="view-submit" class="view">
+      <div class="hero">
+        <div class="hero-text">
+          <h1>Check that students understand the work they hand in.</h1>
+          <p class="lead">AI detectors guess, and they flag non-native English writers most. Viva checks every reference against scholarly indexes, then asks the student five short questions about their own argument. The teacher gets quoted evidence, not a verdict.</p>
+          {% for sid, s in samples.items() %}
+          <form id="form-sample" class="choice" data-sample="{{ sid }}">
+            <p class="small muted">Try it on the sample essay, answered by:</p>
+            {% for pid, plabel in s.personas.items() %}
+            <label class="persona">
+              <input type="radio" name="persona" value="{{ pid }}" {% if loop.first %}checked{% endif %}>
+              <span><b>{{ plabel }}</b><span class="tiny">{{ "Recorded answers are filled in for you" if demo else "You type the answers" }}</span></span>
+            </label>
+            {% endfor %}
+            <div class="actions">
+              <button class="btn" id="btn-sample">Run the sample</button>
+              <a href="#own" class="btn ghost">Use your own essay</a>
+            </div>
+          </form>
+          {% endfor %}
+        </div>
+        <div class="hero-art" aria-label="Example: the sample essay's reference list as Viva marks it">
+          <div class="sheet">
+            <div class="sh">References</div>
+            <div class="m ok">Verified</div>
+            <div class="r">Roediger &amp; Karpicke (2006). Test-enhanced learning: Taking memory tests improves long-term retention. <i>Psychological Science</i>.</div>
+            <div class="m ok">Verified</div>
+            <div class="r">Karpicke &amp; Blunt (2011). Retrieval practice produces more learning than elaborative studying with concept mapping. <i>Science</i>.</div>
+            <div class="m">Wrong year</div>
+            <div class="r">Adesope, Trevisan &amp; Sundararajan (<s>2012</s>). Rethinking the use of tests: A meta-analysis of practice testing. <u>Indexed as 2017.</u></div>
+            <div class="m">Not found</div>
+            <div class="r">Henderson &amp; Liu (2019). <u>Retrieval practice eliminates exam anxiety in secondary school students.</u> No match in Crossref or OpenAlex.</div>
+            <div class="note"><b>Claim 5</b> cites Roediger &amp; Karpicke for "reduces exam anxiety". That study measured retention, not anxiety.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="own" id="own">
+        <div class="wrap">
+          <div>
+            <h2>Analyse your own submission</h2>
+            <ul class="principles">
+              <li>Names, emails, phone numbers and IDs are removed before any AI sees the text.</li>
+              <li>No AI-detection percentage and no misconduct verdict.</li>
+              <li>Every score quotes the student's own words, or it is flagged for review.</li>
+            </ul>
+          </div>
+          <form id="form-upload">
+            <label class="field span"><span>Essay or report <em>PDF, DOCX or TXT, up to 5 MB</em></span>
+              <input id="in-file" type="file" name="file" accept=".pdf,.docx,.txt,.md" class="input" {% if demo %}disabled{% endif %}>
+            </label>
+            <label class="field span"><span>Or paste the text <em>include the reference list</em></span>
+              <textarea id="in-text" name="text" rows="6" class="input" {% if demo %}disabled{% endif %}></textarea>
+            </label>
+            <label class="field"><span>Assignment brief <em>optional</em></span>
+              <input id="in-assignment" name="assignment" class="input" {% if demo %}disabled{% endif %}>
+            </label>
+            <label class="field"><span>Student name <em>removed before analysis</em></span>
+              <input id="in-name" name="student_name" class="input" autocomplete="off" {% if demo %}disabled{% endif %}>
+            </label>
+            <div class="span actions">
+              <button class="btn" id="btn-upload" {% if demo %}disabled{% endif %}>Check the sources</button>
+              {% if demo %}<span class="small muted">Needs an AI API key on the server.</span>{% endif %}
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUDIT -->
+    <section id="view-audit" class="view hidden">
+      <div class="wrap page">
+        <div class="page-head">
+          <div>
+            <h1 id="doc-title"></h1>
+            <p class="thesis" id="doc-thesis"></p>
+          </div>
+          <button class="btn" id="btn-start-viva">Start the oral defence</button>
+        </div>
+        <div class="figs" id="cit-figs"></div>
+        <div id="audit-flags"></div>
+        <p class="redacted" id="audit-redacted"></p>
+        <div class="cols">
+          <div>
+            <div class="colhead"><h2>References</h2><span class="tiny">Looked up in Crossref and OpenAlex</span></div>
+            <ol class="refs" id="cit-list"></ol>
+          </div>
+          <div>
+            <div class="colhead"><h2>Claims and their sources</h2></div>
+            <p class="tiny" style="margin-top:10px">Each claim is compared with the abstract of its verified source. Abstracts are summaries, so treat these as places to look closer.</p>
+            <ul class="claims" id="claim-list"></ul>
+          </div>
+        </div>
+        <div class="next-bar"><button class="btn" id="btn-start-viva-2">Start the oral defence</button></div>
+      </div>
+    </section>
+
+    <!-- VIVA -->
+    <section id="view-viva" class="view hidden">
+      <div class="wrap page">
+        <div class="viva">
+          <h1>A short conversation about your essay</h1>
+          <p class="intro">Answer in your own words, without the essay open. There are no trick questions and "I'm not sure" is a fine answer. Typing time and pasting are shown to the teacher as context only.</p>
+          <div class="progress" id="viva-progress" aria-label="Question progress"></div>
+          <div id="viva-thread"></div>
+          <form id="form-answer" class="compose">
+            <div class="qn" id="compose-n"></div>
+            <div>
+              <div id="anchor" class="anchor"></div>
+              <label for="answer" class="lbl">Your answer</label>
+              <textarea id="answer" rows="6" class="input" required></textarea>
+              <div class="actions">
+                <button class="btn" id="btn-submit-answer">Submit answer</button>
+                <button type="button" id="btn-demo-answer" class="btn ghost hidden">Fill in the recorded answer</button>
+                <span id="timer" class="timer"></span>
+              </div>
+            </div>
+          </form>
+          <div id="viva-done" class="done-box hidden">
+            <h2>That's every question.</h2>
+            <button class="btn" id="btn-report">See the report</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORT -->
+    <section id="view-report" class="view hidden">
+      <div class="wrap page">
+        <div class="page-head">
+          <div>
+            <p class="tiny">Report · the teacher and the student see the same page</p>
+            <h1 id="rep-title" style="margin-top:6px"></h1>
+          </div>
+          <button class="btn ghost" onclick="window.print()">Print or save as PDF</button>
+        </div>
+        <p class="notice hidden" id="rep-demo"><span class="dot"></span>Demo report: the grading was scripted for this recorded set of answers.</p>
+
+        <div class="verdict-band">
+          <div>
+            <div class="level" id="rep-level"></div>
+            <p class="pts" id="rep-points"></p>
+            <p class="summary" id="rep-summary"></p>
+            <div class="review hidden" id="rep-review"><b>Needs a teacher's review.</b> <span id="rep-review-why"></span></div>
+          </div>
+          <div class="bars" id="rep-bars"></div>
+        </div>
+
+        <div class="side">
+          <div>
+            <h3>Sources</h3>
+            <ul id="rep-cit"></ul>
+          </div>
+          <div>
+            <h3>How the answers were given</h3>
+            <ul id="rep-process"></ul>
+            <p class="tiny" style="margin-top:8px">Context only, never evidence of misconduct on its own.</p>
+          </div>
+          <div id="rep-guard-wrap">
+            <h3>Text aimed at AI graders</h3>
+            <ul id="rep-guard"></ul>
+          </div>
+        </div>
+
+        <div id="rep-questions"></div>
+
+        <div class="side" style="grid-template-columns:minmax(0,1fr)">
+          <div>
+            <h3>Next steps for the student</h3>
+            <ol class="steps-list" id="rep-next"></ol>
+          </div>
+        </div>
+
+        <div class="method">
+          <div>
+            <h3>How this was assessed</h3>
+            <ul>
+              <li>References were looked up in Crossref and OpenAlex by DOI or title, and matched on title, year and first author. "Not found" means not in these indexes. It does not mean fabricated.</li>
+              <li>Claim support compares the claim with the source's abstract only, using a large language model.</li>
+              <li>Questions are written from passages of the submission. Each question allows at most one follow-up, as a fair second chance.</li>
+              <li>Scores from 0 to 3 must quote the student's own words. A separate check marks any score whose quotes can't be found in the answers for review.</li>
+              <li>Personal details are removed before any AI call. Uploaded files are not stored.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>What it can't tell you</h3>
+            <ul>
+              <li>Viva does not detect AI-written text and makes no judgment about misconduct.</li>
+              <li>Nerves, time pressure, disability or language background can affect answers. A low score is a reason for a conversation, not a sanction.</li>
+              <li>The model can misjudge an answer. Confidence is shown for each question and the teacher makes every decision.</li>
+              <li>Typed answers can be helped by other tools. Viva works best in class or alongside a teacher.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="loading" class="loading hidden" role="status" aria-live="polite">
+    <div class="box"><h3 id="loading-text">Working</h3><p class="small muted" id="loading-sub"></p></div>
+  </div>
+  <div id="toast" class="toast hidden" role="alert"></div>
+
+  <footer>
+    <div class="wrap">Viva, built for SLAY HACKS 2026. Scholarly data from Crossref and OpenAlex.</div>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+{
+  "_note": "Scripted demo outputs for the bundled sample. Hand-written for offline demos; regenerate from real model runs with scripts/record_demo.py.",
+  "llm": {
+    "extract": {
+      "title": "Testing as a Learning Tool: Why Retrieval Practice Should Replace Re-reading",
+      "thesis": "Schools should teach low-stakes retrieval practice as the default study strategy because it produces more durable learning than re-reading and is cheap to implement.",
+      "claims": [
+        {"id": 1, "text": "students who read a prose passage and then took recall tests remembered more of it one week later than students who spent the same time re-reading the passage", "reference_indexes": [1]},
+        {"id": 2, "text": "Karpicke and Blunt (2011) found that students who practised retrieval learned more science text material than students who built detailed concept maps", "reference_indexes": [2]},
+        {"id": 3, "text": "A large review of ten common learning techniques rated practice testing as having \"high utility\", while highlighting and re-reading were rated as having low utility", "reference_indexes": [3]},
+        {"id": 4, "text": "A later meta-analysis of practice testing found consistent benefits across age groups and settings, including classrooms", "reference_indexes": [4]},
+        {"id": 5, "text": "Some researchers have also claimed that retrieval practice reduces exam anxiety in secondary school students", "reference_indexes": [5, 1]}
+      ],
+      "references": [
+        {"index": 1, "raw": "Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249-255. https://doi.org/10.1111/j.1467-9280.2006.01693.x", "title": "Test-enhanced learning: Taking memory tests improves long-term retention", "authors": ["Roediger", "Karpicke"], "year": 2006, "venue": "Psychological Science", "doi": "10.1111/j.1467-9280.2006.01693.x"},
+        {"index": 2, "raw": "Karpicke, J. D., & Blunt, J. R. (2011). Retrieval practice produces more learning than elaborative studying with concept mapping. Science, 331(6018), 772-775. https://doi.org/10.1126/science.1199327", "title": "Retrieval practice produces more learning than elaborative studying with concept mapping", "authors": ["Karpicke", "Blunt"], "year": 2011, "venue": "Science", "doi": "10.1126/science.1199327"},
+        {"index": 3, "raw": "Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology. Psychological Science in the Public Interest, 14(1), 4-58. https://doi.org/10.1177/1529100612453266", "title": "Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology", "authors": ["Dunlosky", "Rawson", "Marsh", "Nathan", "Willingham"], "year": 2013, "venue": "Psychological Science in the Public Interest", "doi": "10.1177/1529100612453266"},
+        {"index": 4, "raw": "Adesope, O. O., Trevisan, D. A., & Sundararajan, N. (2012). Rethinking the use of tests: A meta-analysis of practice testing. Review of Educational Research.", "title": "Rethinking the use of tests: A meta-analysis of practice testing", "authors": ["Adesope", "Trevisan", "Sundararajan"], "year": 2012, "venue": "Review of Educational Research", "doi": null},
+        {"index": 5, "raw": "Henderson, P., & Liu, M. (2019). Retrieval practice eliminates exam anxiety in secondary school students. Journal of Cognitive Education Research, 12(4), 301-318.", "title": "Retrieval practice eliminates exam anxiety in secondary school students", "authors": ["Henderson", "Liu"], "year": 2019, "venue": "Journal of Cognitive Education Research", "doi": null}
+      ]
+    },
+    "support": {
+      "1:1": {"verdict": "supports", "confidence": "high", "rationale": "The abstract reports that \"on the delayed tests, prior testing produced substantially greater retention than studying\" with prose passages and a final test up to 1 week later, matching the claim."},
+      "2:2": {"verdict": "supports", "confidence": "high", "rationale": "The abstract states that \"practicing retrieval produces greater gains in meaningful learning than elaborative studying with concept mapping\" with science-education texts."},
+      "3:3": {"verdict": "partially_supports", "confidence": "medium", "rationale": "The abstract confirms the monograph discusses \"10 learning techniques\" and their \"relative utility\", including highlighting and rereading, but the shown excerpt does not itself state the specific utility ratings."},
+      "5:1": {"verdict": "does_not_support", "confidence": "high", "rationale": "The abstract is about retention (\"Taking a memory test ... enhances later retention\") and says nothing about exam anxiety, so it does not back this claim."}
+    },
+    "plan": {
+      "questions": [
+        {"id": 1, "kind": "explain", "question": "In your own words, what is the main argument of your essay, and why do you think re-reading feels effective to students even if it isn't?", "anchor_quote": "These strategies feel productive because the material becomes familiar, but familiarity is not the same as being able to recall information later.", "look_for": ["retrieval practice should be the default strategy", "familiarity vs recall distinction", "students misjudge their own learning", "cost / ease of implementation"]},
+        {"id": 2, "kind": "justify", "question": "You wrote that the benefit of testing is largest on delayed tests. Why does that detail matter so much for your argument?", "anchor_quote": "This shows that the benefit of testing is largest on delayed tests, which is exactly what matters for final exams.", "look_for": ["re-reading can win on immediate tests", "exams happen after a delay", "durable vs short-term learning", "refers to the one-week result"]},
+        {"id": 3, "kind": "apply", "question": "Imagine a history teacher wants to use your recommendation for a unit that ends in an exam in six weeks. What exactly should they do, and what would you warn them about?", "anchor_quote": "Teachers therefore need to give corrective feedback and space quizzes over time.", "look_for": ["frequent low-stakes quizzes", "spacing over the six weeks", "corrective feedback", "teach for understanding first"]},
+        {"id": 4, "kind": "defend", "question": "A critic says testing only helps students memorise facts, not understand them. How would you respond using your essay?", "anchor_quote": "This matters because a common objection is that testing only helps rote memorisation.", "look_for": ["Karpicke & Blunt inference questions", "comparison with concept mapping", "acknowledges limits", "retrieval is not a replacement for explanation"]},
+        {"id": 5, "kind": "source", "question": "Which of your sources do you find most convincing, and what did that study actually find? Did any of your sources not fully support what you used them for?", "anchor_quote": "Some researchers have also claimed that retrieval practice reduces exam anxiety in secondary school students (Henderson & Liu, 2019; Roediger & Karpicke, 2006).", "look_for": ["describes a specific study accurately", "why it is convincing (controlled, delayed test)", "recognises the anxiety claim is weakly supported", "honest about source quality"]}
+      ]
+    },
+    "followup": {
+      "strong": {"3": {"action": "follow_up", "follow_up": "Good plan. How would you know, at the end of the six weeks, whether it actually worked better than re-reading?", "reason": "Answer is solid; probe whether the student can reason about evidence."}},
+      "weak": {
+        "1": {"action": "follow_up", "follow_up": "Could you say a bit more about why re-reading feels productive? What does the essay say is the problem with that feeling?", "reason": "Answer is generic and skips the familiarity-vs-recall point."},
+        "2": {"action": "follow_up", "follow_up": "What happened in the study when the final test was given straight away instead of after a week?", "reason": "Answer does not engage with the delayed-test detail."},
+        "4": {"action": "follow_up", "follow_up": "Is there a study in your essay that tested more than memorising facts? What did it find?", "reason": "Answer restates the objection without using the essay's evidence."}
+      }
+    },
+    "grade": {
+      "strong": {
+        "grades": [
+          {"question_id": 1, "score": 3, "evidence_quotes": ["feeling familiar with notes isn't the same as being able to pull the information out of memory", "students actually predict the wrong thing about which method works"], "strengths": "Restates the thesis accurately and explains the familiarity-versus-recall distinction, including the metacognitive error students make.", "gaps": "Does not mention the low cost argument.", "confidence": "high"},
+          {"question_id": 2, "score": 3, "evidence_quotes": ["re-reading can actually look better if you test straight away", "final exams are weeks later, so the delayed result is the one that counts"], "strengths": "Explains why the delay matters and correctly notes re-reading can win on immediate tests.", "gaps": "None significant.", "confidence": "high"},
+          {"question_id": 3, "score": 2, "evidence_quotes": ["short quizzes every lesson, spread over the six weeks, with the answers gone through afterwards", "compare their quiz scores to a class that just reviews"], "strengths": "Gives a concrete, spaced plan with feedback and proposes a sensible comparison to evaluate it.", "gaps": "Does not mention that students need good explanations before practising recall.", "confidence": "medium"},
+          {"question_id": 4, "score": 3, "evidence_quotes": ["Karpicke and Blunt tested inference questions too", "it beat concept mapping, which is supposed to be the deep-understanding strategy"], "strengths": "Uses the specific evidence from the essay to answer the objection and notes the comparison with an elaborative strategy.", "gaps": "Could acknowledge the short-text limitation.", "confidence": "high"},
+          {"question_id": 5, "score": 3, "evidence_quotes": ["Roediger and Karpicke because the groups spent the same time", "the anxiety claim was weak, I don't think the Roediger paper was about anxiety at all"], "strengths": "Describes the key study accurately and identifies, unprompted, that one citation does not support its claim.", "gaps": "Did not comment on the Henderson & Liu source.", "confidence": "high"}
+        ],
+        "overall_summary": "The student explains the essay's argument accurately and in their own words, uses the cited studies correctly to answer challenges, and reasons about how to evaluate the recommendation in practice. They independently recognised that one citation does not support the anxiety claim. Overall the answers show strong understanding of the submitted work.",
+        "suggested_next_steps": ["Check the Henderson & Liu (2019) reference: Viva could not find it in Crossref or OpenAlex.", "Remove or re-source the exam-anxiety sentence.", "Correct the year of the Adesope et al. meta-analysis (indexed as 2017)."]
+      },
+      "weak": {
+        "grades": [
+          {"question_id": 1, "score": 1, "evidence_quotes": ["retrieval practice is better for studying"], "strengths": "Identifies the general topic and position.", "gaps": "Even after a follow-up, does not explain the familiarity-versus-recall distinction that the argument rests on.", "confidence": "medium"},
+          {"question_id": 2, "score": 0, "evidence_quotes": [], "strengths": "None shown.", "gaps": "Says they are not sure; does not engage with the delayed-test finding or why it matters for exams.", "confidence": "medium"},
+          {"question_id": 3, "score": 1, "evidence_quotes": ["give them quizzes"], "strengths": "Suggests quizzes.", "gaps": "No mention of spacing, feedback or the limitations the essay itself lists.", "confidence": "medium"},
+          {"question_id": 4, "score": 1, "evidence_quotes": ["research shows it works for understanding"], "strengths": "Disagrees with the critic.", "gaps": "Does not use the Karpicke and Blunt inference result from the essay, even when prompted.", "confidence": "low"},
+          {"question_id": 5, "score": 0, "evidence_quotes": [], "strengths": "None shown.", "gaps": "Cannot describe what any cited study found.", "confidence": "medium"}
+        ],
+        "overall_summary": "The student identifies the essay's topic and position but, across five questions and three follow-ups, does not explain its central reasoning or describe what the cited studies found. Answers stay general and do not use the evidence the essay itself presents. This is limited evidence of understanding of the submitted work; a short conversation with the teacher is recommended before drawing conclusions, as nerves or the format may play a role.",
+        "suggested_next_steps": ["Re-read Roediger & Karpicke (2006) and summarise its design and main result in three sentences.", "Explain to a classmate why delayed tests matter for the argument.", "Check the two references Viva flagged before resubmitting."]
+      }
+    }
+  },
+  "answers": {
+    "strong": {
+      "1": ["My argument is that schools should make retrieval practice the default way of studying instead of re-reading. Re-reading feels effective because feeling familiar with notes isn't the same as being able to pull the information out of memory, and students actually predict the wrong thing about which method works, so they keep re-reading."],
+      "2": ["Because re-reading can actually look better if you test straight away. In Roediger and Karpicke the advantage for testing appeared after a delay, and final exams are weeks later, so the delayed result is the one that counts for students."],
+      "3": ["I'd tell them to do short quizzes every lesson, spread over the six weeks, with the answers gone through afterwards so students get feedback. I'd warn them that if students can't answer at all and get no feedback it doesn't help much.", "They could compare their quiz scores to a class that just reviews, or compare the exam results with last year, although that wouldn't be a perfect comparison."],
+      "4": ["I'd say Karpicke and Blunt tested inference questions too, not just recall, and retrieval practice still won. And it beat concept mapping, which is supposed to be the deep-understanding strategy. But I'd admit students still need a good explanation first."],
+      "5": ["Roediger and Karpicke because the groups spent the same time, so it's a fair comparison, and they tested a week later. Honestly the anxiety claim was weak, I don't think the Roediger paper was about anxiety at all, I should have checked that."]
+    },
+    "weak": {
+      "1": ["The essay is about studying and how retrieval practice is better for studying than other methods.", "Because you read it again and it is good to revise."],
+      "2": ["I'm not sure, I think it shows testing works.", "I don't remember that part."],
+      "3": ["They should give them quizzes and make sure they study."],
+      "4": ["I would say that research shows it works for understanding as well.", "I think there was one but I can't remember which."],
+      "5": ["All of them are good sources because they are from journals."]
+    }
+  }
+}
