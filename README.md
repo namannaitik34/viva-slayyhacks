@@ -4,6 +4,8 @@
 > Viva checks every citation in a student's essay against scholarly indexes, then runs a short adaptive *oral defence* (a "viva") of the student's own argument.
 > The teacher gets a quoted, evidence-based report. There is no "AI %" and no cheating verdict.
 
+**Live demo:** https://viva-slayyhacks.onrender.com (free hosting: the first visit after a quiet spell can take about a minute to wake up).
+
 Built for **SLAY HACKS 2026**.
 
 ## The problem
