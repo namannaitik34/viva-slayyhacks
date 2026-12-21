@@ -10,7 +10,7 @@ Built for **SLAY HACKS 2026**.
 
 ## The problem
 
-- Generative AI is now part of almost every student's workflow: HEPI's 2025 survey found 88% of UK undergraduates had used it for assessments.
+- Generative AI is now part of almost every student's workflow: In HEPI's 2025 survey of 1,041 UK undergraduates, 88% had used it to help with their assessments in some way.
 - Teachers respond with AI detectors. Detectors guess, and in a Stanford study they labelled 61% of essays by non-native English writers as AI-written.
 - Students get falsely accused, while teachers still don't know the thing they actually care about: **does this student understand their own work?**
 
