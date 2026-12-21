@@ -43,6 +43,7 @@ class LiveLLM:
         self.client = anthropic.AsyncAnthropic(
             api_key=settings.api_key, base_url=settings.api_base_url, max_retries=2, timeout=180
         )
+        self.usage_log: list[dict] = []  # token usage per call, read by the eval harness
 
     async def parse(self, task, *, system, user, schema, effort, ctx):
         try:
@@ -70,6 +71,9 @@ class LiveLLM:
             raise LLMError("The AI declined to process this content.")
         if resp.stop_reason == "max_tokens":
             raise LLMError("The AI response was cut off; try a shorter document.")
+        self.usage_log.append({"task": task, "input": resp.usage.input_tokens, "output": resp.usage.output_tokens,
+                               "cache_read": getattr(resp.usage, "cache_read_input_tokens", 0) or 0,
+                               "cache_write": getattr(resp.usage, "cache_creation_input_tokens", 0) or 0})
         parsed = resp.parsed_output
         if parsed is None:
             raise LLMError("The AI returned an unreadable answer.")
