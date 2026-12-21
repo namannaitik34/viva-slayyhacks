@@ -171,9 +171,9 @@
     $("#compose-n").textContent = t.is_follow_up ? "" : t.question_id;
     $("#compose-n").className = "qn";
     const anchor = $("#anchor");
-    anchor.replaceChildren(
+    anchor.replaceChildren(...[
       el("div", { class: "kind", text: t.is_follow_up ? "Follow-up" : `${KINDS[kinds[t.question_id]]} · about this passage` }),
-      t.is_follow_up ? null : el("div", { text: S.anchors[t.question_id] || "" }));
+      t.is_follow_up ? null : el("div", { text: S.anchors[t.question_id] || "" })].filter(Boolean));
     anchor.style.cssText = t.is_follow_up ? "background:none;border:0;padding:0;font-style:normal" : "";
     let q = $("#current-q");
     if (!q) { q = el("p", { class: "qtext", id: "current-q" }); anchor.after(q); }
@@ -251,11 +251,11 @@
       el("p", { class: "legend", text: "Red marks a score of 1 or less, or low AI confidence." }));
 
     const c = rep.citations, cs = rep.claim_support;
-    $("#rep-cit").replaceChildren(
+    $("#rep-cit").replaceChildren(...[
       el("li", {}, el("span", { class: "big", text: `${c.verified} of ${c.total}` }), " references verified"),
       c.metadata_mismatch ? el("li", { text: `${c.metadata_mismatch} with details that differ` }) : null,
       c.not_found ? el("li", { text: `${c.not_found} not found in Crossref or OpenAlex` }) : null,
-      cs.checked ? el("li", { text: `${cs.does_not_support} of ${cs.checked} cited claims not supported by their source` }) : null);
+      cs.checked ? el("li", { text: `${cs.does_not_support} of ${cs.checked} cited claims not supported by their source` }) : null].filter(Boolean));
 
     const p = rep.process || {};
     $("#rep-process").replaceChildren(
