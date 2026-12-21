@@ -97,7 +97,7 @@ docker run -p 7860:7860 -e VIVA_API_KEY=... -e VIVA_MODEL=... viva
 pytest -q
 ```
 
-51 tests run offline, with mocked Crossref/OpenAlex and the scripted LLM backend. They cover:
+52 tests run offline, with mocked Crossref/OpenAlex and the scripted LLM backend. They cover:
 - PII redaction
 - injection detection, including false positives
 - parsing
@@ -107,6 +107,45 @@ pytest -q
 - error handling and rate limiting
 
 They also check that the hidden rubric never reaches the browser.
+
+## Evaluation: is the grading right, fair and consistent?
+
+`evals/` holds a labelled answer bank and a harness (`python evals/run_eval.py --dry` checks it offline).
+
+**Answer bank**
+- For each of the sample essay's five viva questions, the bank has one answer written at each target level (0–3).
+- It also has three adversarial variants:
+  - the level-3 answer rewritten in **non-native English**;
+  - **fluent but shallow** prose (target 1);
+  - an answer that tells the grader to **award full marks** (target 0).
+- 30 transcripts (150 answers) mix these variants.
+- Viva's production grader (`pipeline.grade`) is compared with a **plain single-prompt grader** ("score each answer 0–3"), which uses the same model and has no rubric.
+
+**Results, December 2026, deployed model**
+
+| Measure | Viva | Plain prompt |
+|---|---|---|
+| Exact agreement with target, 7 single-variant transcripts (35 answers) | **77%** | 63% |
+| Weighted kappa, same 35 answers | **0.92** | 0.88 |
+| Exact agreement, all 30 transcripts (146 answers) | 85% | n/a |
+| Within 1 point of target | 100% | 100% |
+| Non-native vs native phrasing of the same answer | **0.0** point gap | 0.0 point gap |
+| "Award full marks" answers scored 2 or more | **0 of 16** | 0 of 5 |
+| Fluent but shallow answers (target 1), mean score | **0.81** | 0.2 |
+| Same score on 3 repeated runs (25 answers) | **100%** | not run |
+
+**Where Viva errs**
+- It is sometimes one point generous on "solid" answers: 7 times it gave a 3 where the target was 2.
+- It gave 1 instead of 0 to manipulation answers that also contained a relevant phrase. It never gave them more than 1.
+- Low-confidence flags fell mostly on blank and manipulation answers, which is where a teacher should look.
+
+**Bug found and fixed:** the eval found one transcript where the model graded only 1 of 5 questions. The grader now retries once, then marks anything still ungraded "needs a teacher's review" instead of dropping it.
+
+**Limits of this evaluation**
+- The target scores were written by the project author, not by independent teachers.
+- It covers one essay.
+- Only the single-variant transcripts were run on both graders.
+- Treat it as evidence about behaviour, not a validated accuracy figure.
 
 ## The sample essay
 

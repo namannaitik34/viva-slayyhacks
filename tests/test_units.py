@@ -167,8 +167,9 @@ def test_validator_zeroes_empty_answers_and_drops_unknown_questions():
     s = _session_with_answers({1: "", 2: "something"})
     sheet = validate_grades(s, GradeSheet(grades=[_grade(1, 2, ["x"]), _grade(9, 3, ["y"])],
                                           overall_summary="x", suggested_next_steps=[]))
-    assert [g.question_id for g in sheet.grades] == [1]
+    assert [g.question_id for g in sheet.grades] == [1, 2]  # unknown id 9 dropped, skipped 2 flagged
     assert sheet.grades[0].score == 0
+    assert sheet.grades[1].confidence == "low"
 
 
 def test_quote_matching_tolerates_quotes_and_whitespace():
@@ -186,3 +187,14 @@ def test_report_levels_and_review_flag():
     assert r["needs_review"] and r["low_confidence_questions"] == [2]
     p = build_report(s)["process"]
     assert p["pasted_answers"] == 1 and p["median_seconds"] == 40
+
+
+def test_validator_flags_questions_the_model_skipped_and_dedupes():
+    s = _session_with_answers({1: "Testing beats re-reading.", 2: "Delayed tests matter.", 3: "Space the quizzes."})
+    sheet = validate_grades(s, GradeSheet(grades=[_grade(2, 2, ["Delayed tests matter"]),
+                                                  _grade(2, 3, ["Delayed tests matter"])],
+                                          overall_summary="x", suggested_next_steps=[]))
+    assert [g.question_id for g in sheet.grades] == [1, 2, 3]
+    assert sheet.grades[1].score == 2  # first grade kept, duplicate dropped
+    for g in (sheet.grades[0], sheet.grades[2]):
+        assert g.confidence == "low" and "teacher needs to review" in g.gaps

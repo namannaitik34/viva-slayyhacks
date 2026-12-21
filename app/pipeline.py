@@ -14,6 +14,7 @@ from .config import settings
 from .llm import LLM
 from .schemas import (
     ClaimCheck,
+    QuestionGrade,
     Extraction,
     FollowUpDecision,
     GradeSheet,
@@ -165,10 +166,19 @@ async def grade(session: Session, llm: LLM) -> Session:
             f"<item question_id=\"{q.id}\" kind=\"{q.kind}\">\n<anchor>{q.anchor_quote}</anchor>\n"
             f"<expected>\n- " + "\n- ".join(q.look_for) + f"\n</expected>\n<exchange>\n{exch}\n</exchange>\n</item>"
         )
-    sheet = await llm.parse(
-        "grade", system=prompts.GRADE, user=_doc(session) + "\n\n<viva>\n" + "\n".join(blocks) + "\n</viva>",
-        schema=GradeSheet, effort="high", ctx=_ctx(session),
-    )
+    user = _doc(session) + "\n\n<viva>\n" + "\n".join(blocks) + "\n</viva>"
+    sheet = await llm.parse("grade", system=prompts.GRADE, user=user, schema=GradeSheet, effort="high",
+                            ctx=_ctx(session))
+    planned = [q.id for q in session.plan.questions]
+    missing = set(planned) - {g.question_id for g in sheet.grades}
+    if missing:
+        # The model occasionally grades only some items: ask once more and fill the gaps.
+        retry = await llm.parse(
+            "grade", system=prompts.GRADE,
+            user=user + f"\n\nGrade every item. Question ids: {', '.join(map(str, planned))}.",
+            schema=GradeSheet, effort="high", ctx=_ctx(session),
+        )
+        sheet.grades += [g for g in retry.grades if g.question_id in missing]
     session.grades = validate_grades(session, sheet)
     session.stage = "reported"
     return session
@@ -179,11 +189,14 @@ def validate_grades(session: Session, sheet: GradeSheet) -> GradeSheet:
     in the student's answers; otherwise confidence drops to low (needs human review)."""
     answers = {qid: " ".join(t.answer or "" for t in session.turns if t.question_id == qid) for qid in
                {t.question_id for t in session.turns}}
-    planned = {q.id for q in (session.plan.questions if session.plan else [])}
+    order = [q.id for q in (session.plan.questions if session.plan else [])]
+    planned = set(order)
     kept = []
+    seen: set[int] = set()
     for g in sheet.grades:
-        if g.question_id not in planned:
+        if g.question_id not in planned or g.question_id in seen:
             continue
+        seen.add(g.question_id)
         text = answers.get(g.question_id, "")
         if not text.strip():
             g.score, g.evidence_quotes, g.confidence = 0, [], "high"
@@ -194,6 +207,13 @@ def validate_grades(session: Session, sheet: GradeSheet) -> GradeSheet:
                 g.gaps = (g.gaps + " [Validator: no verifiable quote supported this score - needs human review.]").strip()
             g.evidence_quotes = real
         kept.append(g)
+    # Never drop a question silently: anything still ungraded is flagged for the teacher.
+    for qid in order:
+        if qid not in seen:
+            kept.append(QuestionGrade(
+                question_id=qid, score=0, evidence_quotes=[], strengths="",
+                gaps="Not assessed by the AI. A teacher needs to review this answer.", confidence="low"))
+    kept.sort(key=lambda g: order.index(g.question_id))
     sheet.grades = kept
     return sheet
 
